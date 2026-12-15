@@ -1,0 +1,7 @@
+[
+  {"id": "e1", "from": "kunde@beispiel-gmbh.example", "subject": "Lieferung fehlt – Auftrag 4711", "body": "Guten Tag, unsere Bestellung 4711 ist trotz Zusage für gestern nicht angekommen. Bitte um Rückmeldung bis heute 15 Uhr.", "expected_priority": "urgent", "expected_category": "customer"},
+  {"id": "e2", "from": "billing@supplier.example", "subject": "Invoice INV-2026-118 overdue", "body": "Dear customer, invoice INV-2026-118 (EUR 2,450) was due on 10 December. Please arrange payment within 3 days.", "expected_priority": "urgent", "expected_category": "invoice_finance"},
+  {"id": "e3", "from": "newsletter@saas-tool.example", "subject": "5 new features this month", "body": "Discover what's new in our December release...", "expected_priority": "low", "expected_category": "newsletter"},
+  {"id": "e4", "from": "collega@bedrijf.example", "subject": "Agenda teamoverleg donderdag", "body": "Hoi, hierbij de agenda voor donderdag. Laat het weten als je punten wilt toevoegen.", "expected_priority": "normal", "expected_category": "internal"},
+  {"id": "e5", "from": "contact@fournisseur.example", "subject": "Nouvelle grille tarifaire 2027", "body": "Bonjour, veuillez trouver ci-joint notre grille tarifaire applicable au 1er janvier 2027.", "expected_priority": "normal", "expected_category": "vendor"}
+]
