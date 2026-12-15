@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# n8n local data
+.n8n/
+*.sqlite
+*.sqlite-journal
+n8n_data/
+# Local exports that may contain secrets or real data
+*.local.json

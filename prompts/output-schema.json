@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "category": { "type": "string", "enum": ["customer", "invoice_finance", "internal", "vendor", "newsletter", "other"] },
+          "priority": { "type": "string", "enum": ["urgent", "normal", "low"] },
+          "summary": { "type": "string" },
+          "action": { "type": "string" }
+        },
+        "required": ["id", "category", "priority", "summary", "action"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["items"],
+  "additionalProperties": false
+}
