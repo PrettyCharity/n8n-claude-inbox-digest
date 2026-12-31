@@ -77,7 +77,7 @@ All settings are in the **Config** node.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `model` | `claude-opus-5-5` | `claude-haiku-5-5` costs about 38 times less, but missed an urgent email in our test. See [`evals/`](evals/README.md). |
+| `model` | `claude-opus-5-5` | `claude-haiku-5-5` costs about 38 times less, but missed 1 and 2 of 11 urgent emails in our two test runs. See [`evals/`](evals/README.md). |
 | `maxEmails` | 50 | Newest emails per digest. The digest says so when it reaches the limit. |
 | `maxBodyChars` | 2000 | Text sent to Claude per email |
 | `lookbackHours` | 24 | Period covered by the first digest |
