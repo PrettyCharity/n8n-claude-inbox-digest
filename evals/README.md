@@ -6,4 +6,6 @@ Measure the digest against `sample-data/emails.json`, which has `expected_priori
 |---|---|---|---|---|---|---|
 | | | | | | | |
 
-Add more labelled synthetic emails (aim for 30+) before trusting the numbers.
+To fill in a row, run the workflow from **Test with sample emails** and copy the values from the **Score sample run** node.
+
+Add more labelled synthetic emails (aim for 30+) before trusting the numbers. Add them to `sample-data/emails.json` and to the **Sample emails** node.
