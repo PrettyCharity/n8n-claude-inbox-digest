@@ -5,6 +5,9 @@ Measure the digest against `sample-data/emails.json`, which has `expected_priori
 | Run date | Model | Emails | Priority accuracy | Category accuracy | Urgent precision | Notes |
 |---|---|---|---|---|---|---|
 | 2026-12-31 | claude-opus-5-5 | 5 | 0.80 | 1.00 | 0.67 | First live run, $0.014. The team meeting on "donderdag" was flagged urgent, because the run itself was on a Thursday. The sample run has used a fixed date since then. |
+| 2026-12-31 | claude-opus-5-5 | 30 | 1.00 | 0.97 | 1.00 | $0.067. Found all 11 urgent emails. The SSL certificate email (e20) was filed under `other` instead of `vendor`. |
+| 2026-12-31 | claude-haiku-5-5 | 30 | 0.90 | 0.97 | 1.00 | $0.0018. Found 10 of 11 urgent emails: it rated the team leader's request for tomorrow 9:00 (e10) as normal. It also rated e5 and e26 as low, and filed e20 like Opus did. Its next step for e30 names the wrong day (Wednesday instead of today), which the score does not measure. |
+| 2026-12-31 | claude-haiku-5-5 | 30 | 0.87 | 0.93 | 1.00 | $0.0018, second run with the same settings. Found 9 of 11 urgent emails: it missed e10 again, and also e30, which was due that same day. It took the customer complaint e28 for a supplier message. Other mistakes as in the first run. |
 
 To fill in a row, run the workflow from **Test with sample emails** and copy the values from the **Score sample run** node.
 
