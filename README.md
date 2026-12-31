@@ -57,16 +57,37 @@ You need n8n (built and tested on 3.4.4), an [Anthropic API key](https://platfor
 
 ### 2. Connect your inbox
 
-1. In the [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Gmail API**.
-2. Set up the OAuth consent screen. With a normal Gmail account, choose **External**, then **publish the app**. If you leave it in **Testing**, Google ends the sign-in after 7 days and the digest stops.
-3. Create an OAuth client of type **Web application**. As redirect URI, use the one that n8n shows in the credential, usually `http://localhost:5678/rest/oauth2-credential/callback`.
-4. In **Get new emails**, create a **Gmail OAuth2** credential with the client ID and secret, and sign in. Google warns that the app is not verified. That is expected for your own app.
+Choose one way to register the app with Google. An app can't be switched later from one to the other.
+
+| | External app in Testing | Personal mode |
+|---|---|---|
+| Sign-in lasts | 7 days, then sign in again in n8n | No 7-day limit |
+| Who can sign in | Test users you add | Only the Google account that creates the app |
+| Tested with this workflow | Yes | Not yet |
+
+**External app in Testing**
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com).
+2. Set up the OAuth consent screen with user type **External**. Under **Audience > Test users**, add the Gmail address you want to read. You don't need to publish the app: publishing requires public [home page, privacy policy and terms links](https://support.google.com/cloud/answer/15549049).
+3. Under **Clients**, create an OAuth client of type **Web application**. As redirect URI, use the one that n8n shows in the credential, usually `http://localhost:5678/rest/oauth2-credential/callback`.
+
+**Personal mode**
+
+1. Sign in to Google with the Gmail account you want to read and open the [Personal mode page](https://console.cloud.google.com/auth/overview/personal). It creates the project and the client in one step. See [Google's description](https://support.google.com/cloud/answer/15544987).
+2. Choose **Web application**, with the same redirect URI as above. Copy the client secret before you close the window.
+3. Check that the [Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com) is enabled in the new project.
+
+**Then, in n8n**
+
+1. In **Get new emails**, create a **Gmail OAuth2** credential with the client ID and secret.
+2. Turn on **Custom Scopes** and replace the content of **Enabled Scopes** with `https://www.googleapis.com/auth/gmail.readonly`. The workflow only reads email. By default, n8n also asks for the right to send and permanently delete it.
+3. Sign in with Google. For an app in Testing, Google warns that it isn't verified. That is expected for your own app.
 
 More detail: [n8n guide to Google credentials](https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service).
 
 ### 3. Send the digest
 
-1. In **Send digest by email**, select an **SMTP** credential. For Gmail, use host `smtp.gmail.com`, port 465, SSL on, and an [app password](https://support.google.com/accounts/answer/185833).
+1. In **Send digest by email**, select an **SMTP** credential. For Gmail, use host `smtp.gmail.com`, port 465, SSL on, and an [app password](https://support.google.com/accounts/answer/185833), not your normal password. The user is the Gmail address the app password belongs to. Leave **Client Host Name** empty.
 2. In **Config**, set `digestTo` and `digestFrom`.
 3. Run the workflow from **Every day at 07:30** and check your inbox.
 4. **Publish** the workflow. It now runs every day at 07:30, Amsterdam time. n8n must be running at that time.
@@ -97,9 +118,10 @@ The prices for the cost line are in the **Build digest** node. The time and time
 
 - [x] Workflow built and exported
 - [x] First run with the live Claude API on sample emails
-- [ ] First run with a real Gmail inbox
-- [ ] Prompt tuned on sample data
-- [x] Eval: urgent-flag precision measured
+- [x] First run with a real Gmail inbox
+- [x] Prompt tuned on sample data
+- [x] Eval: urgent-flag precision measured on sample data
+- [ ] One-week trial on a real inbox
 - [ ] Demo GIF in `docs/`
 
 ## Licence

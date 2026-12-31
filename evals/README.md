@@ -9,6 +9,8 @@ Measure the digest against `sample-data/emails.json`, which has `expected_priori
 | 2026-12-31 | claude-haiku-5-5 | 30 | 0.90 | 0.97 | 1.00 | $0.0018. Found 10 of 11 urgent emails: it rated the team leader's request for tomorrow 9:00 (e10) as normal. It also rated e5 and e26 as low, and filed e20 like Opus did. Its next step for e30 names the wrong day (Wednesday instead of today), which the score does not measure. |
 | 2026-12-31 | claude-haiku-5-5 | 30 | 0.87 | 0.93 | 1.00 | $0.0018, second run with the same settings. Found 9 of 11 urgent emails: it missed e10 again, and also e30, which was due that same day. It took the customer complaint e28 for a supplier message. Other mistakes as in the first run. |
 | 2026-12-31 | claude-opus-5-5 | 30 | 1.00 | 0.97 | 1.00 | $0.068, second run with the same settings and the same score. Its next step for e30 named the wrong day (Wednesday instead of today), as Haiku did. The prompt has asked for written-out dates since then. |
+| 2026-12-31 | claude-opus-5-5 | 30 | 1.00 | 0.97 | 1.00 | $0.074, first run with written-out dates. Found all 11 urgent emails, and all deadlines were right. e20 filed under `other` again. |
+| 2026-12-31 | claude-opus-5-5 | 30 | 1.00 | 0.97 | 1.00 | $0.073, second run with written-out dates, same result. |
 
 To fill in a row, run the workflow from **Test with sample emails** and copy the values from the **Score sample run** node.
 
