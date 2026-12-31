@@ -77,15 +77,14 @@ All settings are in the **Config** node.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `model` | `claude-opus-5-5` | `claude-haiku-5-5` is much cheaper. Check its score on the sample emails first. |
-| `inputUsdPerMTok`, `outputUsdPerMTok` | 4, 20 | Price used for the cost line. Change it with the model (Haiku 5.5: 0.10, 0.50). |
+| `model` | `claude-opus-5-5` | `claude-haiku-5-5` costs about 38 times less, but missed an urgent email in our test. See [`evals/`](evals/README.md). |
 | `maxEmails` | 50 | Newest emails per digest. The digest says so when it reaches the limit. |
 | `maxBodyChars` | 2000 | Text sent to Claude per email |
 | `lookbackHours` | 24 | Period covered by the first digest |
 | `maxCatchUpDays` | 7 | How far back to go after failed runs |
 | `systemPrompt` | see `prompts/system-prompt.md` | Keep the file and this setting the same |
 
-The time and time zone are in the **Every day at 07:30** node and the workflow settings. The digest covers the Gmail inbox only, without archived mail or mail you sent yourself. Attachments are not read.
+The prices for the cost line are in the **Build digest** node. The time and time zone are in the **Every day at 07:30** node and the workflow settings. The digest covers the Gmail inbox only, without archived mail or mail you sent yourself. Attachments are not read.
 
 ## Data protection (GDPR)
 
@@ -100,7 +99,7 @@ The time and time zone are in the **Every day at 07:30** node and the workflow s
 - [x] First run with the live Claude API on sample emails
 - [ ] First run with a real Gmail inbox
 - [ ] Prompt tuned on sample data
-- [ ] Eval: urgent-flag precision measured
+- [x] Eval: urgent-flag precision measured
 - [ ] Demo GIF in `docs/`
 
 ## Licence
