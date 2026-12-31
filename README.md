@@ -107,6 +107,24 @@ All settings are in the **Config** node.
 
 The prices for the cost line are in the **Build digest** node. The time and time zone are in the **Every day at 07:30** node and the workflow settings. The digest covers the Gmail inbox only, without archived mail or mail you sent yourself. Attachments are not read.
 
+## Pause or remove
+
+**To pause:** click **Unpublish** on the workflow in n8n. Nothing runs or costs money after that, and you can publish it again at any time.
+
+**To remove everything,** follow this order:
+
+1. **Workflow:** unpublish it in n8n.
+2. **Stored emails:** delete the workflow's entries under **Executions**. They contain the text of real emails.
+3. **Google access:** remove the app from your [Google account connections](https://myaccount.google.com/connections). n8n can then no longer read the inbox.
+4. **Google project:** select the project you created for the digest in [Cloud Console settings](https://console.cloud.google.com/iam-admin/settings) and click **Shut down**. This also removes the client ID and secret. Check the project name first.
+5. **App password:** delete it on the [App passwords page](https://myaccount.google.com/apppasswords), unless something else uses it, such as n8n's own password reset emails.
+6. **n8n:** delete the workflow, then its Gmail and SMTP credentials.
+7. **Anthropic:** delete the credential and its [API key](https://platform.claude.com/settings/keys), unless something else uses them, such as the n8n Assistant.
+8. **Local copies:** delete any downloaded `client_secret….json` file.
+9. **Digests:** delete the digest emails from your inbox if you don't want to keep them.
+
+With read-only Gmail access, there is nothing to undo in your existing email.
+
 ## Data protection (GDPR)
 
 - Emails contain personal data. Use synthetic data while developing.
