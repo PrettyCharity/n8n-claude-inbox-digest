@@ -1,6 +1,6 @@
 # n8n + Claude Inbox Digest
 
-Daily AI digest of a busy inbox: n8n collects new emails, Claude classifies and summarises them, and a prioritised digest is posted to Slack or Microsoft Teams.
+Daily AI digest of a busy inbox: n8n collects new emails from Gmail, Claude classifies and summarises them, and you get one prioritised digest by email.
 
 Scenario **S0** of a Claude + n8n learning plan focused on EU SME automation.
 
@@ -12,47 +12,92 @@ Knowledge workers in SMEs lose 1–2 hours a day triaging email. A short, priori
 |---|---|
 | Minutes saved per day | Triage time before vs. after, self-reported for 2 weeks |
 | Precision on "urgent" | Share of emails flagged urgent that really were (see `evals/`) |
-| Cost per digest | Claude API tokens × price + hosting |
+| Cost per digest | Token cost is printed at the bottom of each digest; add hosting |
 
-## Architecture
+## How it works
+
+![The workflow in n8n](docs/workflow.png)
 
 ```mermaid
 flowchart LR
-    A[Schedule trigger<br/>07:30 daily] --> B[Gmail / IMAP<br/>emails since last run]
-    B --> C[Code node<br/>strip signatures, trim bodies]
+    A[Schedule<br/>07:30 daily] --> B[Gmail<br/>emails since last digest]
+    T[Manual test] --> S[Sample emails]
+    B --> C[Clean<br/>drop signatures and quotes]
+    S --> C
     C --> D[Claude<br/>classify + summarise]
-    D --> E[Format digest]
-    E --> F[Slack / Teams post]
-    D -.-> G[(Run log<br/>tokens, cost)]
+    D --> E[Build digest]
+    E --> F[Email to you]
+    E --> G[Score against labels<br/>test run only]
 ```
+
+- **No gaps:** each run starts where the last delivered digest ended. If a run fails, the next one covers the same emails, up to 7 days back.
+- **Nothing hidden:** an email that Claude skips is listed as "Not classified".
+- **Fixed output format:** Claude must answer in the JSON schema from `prompts/output-schema.json`. The workflow calls the API with an HTTP Request node, because the Anthropic node in n8n 3.4.4 has no setting for this.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `workflows/` | n8n workflow exports (JSON) |
+| `workflows/inbox-digest.json` | The workflow, ready to import |
 | `prompts/` | Claude system prompt and output schema |
 | `sample-data/` | Synthetic emails for testing (no real data) |
-| `evals/` | Labelled test set and accuracy results |
-| `docs/` | Screenshots, demo GIF, notes |
+| `evals/` | Accuracy results |
+| `docs/` | Screenshot |
 
 ## Setup
 
-1. Run n8n locally (Docker) or on n8n Cloud.
-2. Copy `.env.example` to `.env` and fill in your values. Never commit `.env`.
-3. In n8n, create credentials for Anthropic, Gmail (or IMAP) and Slack/Teams.
-4. Import the workflow from `workflows/` and select your credentials.
-5. Test with `sample-data/emails.json` before connecting a real inbox.
+You need n8n (built and tested on 3.4.4), an [Anthropic API key](https://platform.claude.com/), and a Gmail account.
+
+### 1. Import and test with sample emails
+
+1. In n8n, create a workflow, open the **...** menu, choose **Import from file** and select `workflows/inbox-digest.json`.
+2. Open **Claude: classify and summarise** and create an **Anthropic** credential with your API key.
+3. Run the workflow from **Test with sample emails**. It sends no email.
+4. Open **Score sample run** to see the accuracy, the cost and the digest HTML.
+
+### 2. Connect your inbox
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Gmail API**.
+2. Set up the OAuth consent screen. With a normal Gmail account, choose **External**, then **publish the app**. If you leave it in **Testing**, Google ends the sign-in after 7 days and the digest stops.
+3. Create an OAuth client of type **Web application**. As redirect URI, use the one that n8n shows in the credential, usually `http://localhost:5678/rest/oauth2-credential/callback`.
+4. In **Get new emails**, create a **Gmail OAuth2** credential with the client ID and secret, and sign in. Google warns that the app is not verified. That is expected for your own app.
+
+More detail: [n8n guide to Google credentials](https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service).
+
+### 3. Send the digest
+
+1. In **Send digest by email**, select an **SMTP** credential. For Gmail, use host `smtp.gmail.com`, port 465, SSL on, and an [app password](https://support.google.com/accounts/answer/185833).
+2. In **Config**, set `digestTo` and `digestFrom`.
+3. Run the workflow from **Every day at 07:30** and check your inbox.
+4. **Publish** the workflow. It now runs every day at 07:30, Amsterdam time. n8n must be running at that time.
+
+## Settings
+
+All settings are in the **Config** node.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `model` | `claude-opus-5-5` | `claude-haiku-5-5` is much cheaper. Check its score on the sample emails first. |
+| `inputUsdPerMTok`, `outputUsdPerMTok` | 4, 20 | Price used for the cost line. Change it with the model (Haiku 5.5: 0.10, 0.50). |
+| `maxEmails` | 50 | Newest emails per digest. The digest says so when it reaches the limit. |
+| `maxBodyChars` | 2000 | Text sent to Claude per email |
+| `lookbackHours` | 24 | Period covered by the first digest |
+| `maxCatchUpDays` | 7 | How far back to go after failed runs |
+| `systemPrompt` | see `prompts/system-prompt.md` | Keep the file and this setting the same |
+
+The time and time zone are in the **Every day at 07:30** node and the workflow settings. The digest covers the Gmail inbox only, without archived mail or mail you sent yourself. Attachments are not read.
 
 ## Data protection (GDPR)
 
 - Emails contain personal data. Use synthetic data while developing.
-- Self-host n8n in an EU region and send only the text needed for the summary.
+- Self-host n8n in an EU region. The workflow sends Claude the sender, subject and cleaned text of each email, and no attachments.
+- n8n stores the emails in its execution history. Shorten or switch off saved executions in the workflow settings before using a real business inbox.
 - Check your Anthropic data processing terms (DPA) before production use.
 
 ## Status
 
-- [ ] Workflow built and exported
+- [x] Workflow built and exported
+- [ ] First run with the live Claude API and Gmail
 - [ ] Prompt tuned on sample data
 - [ ] Eval: urgent-flag precision measured
 - [ ] Demo GIF in `docs/`
