@@ -53,7 +53,7 @@ You need n8n (built and tested on 3.4.4), an [Anthropic API key](https://platfor
 1. In n8n, create a workflow, open the **...** menu, choose **Import from file** and select `workflows/inbox-digest.json`.
 2. Open **Claude: classify and summarise** and create an **Anthropic** credential with your API key.
 3. Run the workflow from **Test with sample emails**. It sends no email.
-4. Open **Score sample run** to see the accuracy, the cost and the digest HTML.
+4. Open **Score sample run** to see the accuracy, the cost and the digest HTML. The test always runs as if it were 15 December 2026, so results are comparable between days.
 
 ### 2. Connect your inbox
 
@@ -97,7 +97,8 @@ The time and time zone are in the **Every day at 07:30** node and the workflow s
 ## Status
 
 - [x] Workflow built and exported
-- [ ] First run with the live Claude API and Gmail
+- [x] First run with the live Claude API on sample emails
+- [ ] First run with a real Gmail inbox
 - [ ] Prompt tuned on sample data
 - [ ] Eval: urgent-flag precision measured
 - [ ] Demo GIF in `docs/`
